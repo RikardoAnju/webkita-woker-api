@@ -1,3 +1,5 @@
+export type UserRole = 'user' | 'admin' | 'developer'
+
 export type User = {
   id: number
   username: string
@@ -7,7 +9,7 @@ export type User = {
   phone: string | null
   password: string
   group_id: number
-  role: string
+  role: UserRole
   is_aktif: string
   subscribe_newsletter: boolean
   email_verified_at: string | null
@@ -18,10 +20,7 @@ export type User = {
   deleted_at: string | null
 }
 
-export type UserResponse = Omit<
-  User,
-  'password' | 'verification_token' | 'token_expires_at' | 'deleted_at'
->
+export type UserResponse = Omit<User, 'password' | 'verification_token' | 'token_expires_at' | 'deleted_at'>
 
 export type LoginEmailRequest = {
   email: string

@@ -1,12 +1,20 @@
 import { jwtVerify } from 'jose'
 import type { Context, Next } from 'hono'
+import type { UserRole } from '../types/user'
 
 type Env = {
   JWT_SECRET: string
 }
 
+export type JWTPayload = {
+  user_id: number
+  role: UserRole
+  iat?: number
+  exp?: number
+}
+
 type Variables = {
-  user: unknown
+  user: JWTPayload
 }
 
 export async function authMiddleware(
@@ -31,7 +39,7 @@ export async function authMiddleware(
 
     const { payload } = await jwtVerify(token, secret)
 
-    c.set('user', payload)
+    c.set('user', payload as JWTPayload)
 
     await next()
   } catch {
@@ -42,5 +50,26 @@ export async function authMiddleware(
       },
       401
     )
+  }
+}
+
+export function roleMiddleware(...allowedRoles: UserRole[]) {
+  return async (
+    c: Context<{ Bindings: Env; Variables: Variables }>,
+    next: Next
+  ) => {
+    const user = c.get('user')
+
+    if (!user?.role || !allowedRoles.includes(user.role)) {
+      return c.json(
+        {
+          status: 'error',
+          message: 'Forbidden',
+        },
+        403
+      )
+    }
+
+    await next()
   }
 }
